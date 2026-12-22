@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Illustrated salad bowl">
+  <rect width="640" height="360" fill="#e7f0df"/>
+  <path d="M160 190c20-80 300-80 320 0 8 28-30 70-160 70S152 218 160 190z" fill="#f7f1e4"/>
+  <circle cx="270" cy="176" r="28" fill="#2f6b4f"/>
+  <circle cx="340" cy="160" r="22" fill="#7d9a45"/>
+  <circle cx="390" cy="188" r="18" fill="#c4492c"/>
+  <circle cx="300" cy="204" r="14" fill="#e7a15a"/>
+  <path d="M180 230c40 36 240 36 280 0" fill="none" stroke="#3f2a4a" stroke-width="12" stroke-linecap="round"/>
+</svg>

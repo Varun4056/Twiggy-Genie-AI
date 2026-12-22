@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Illustrated rice pot">
+  <rect width="640" height="360" fill="#f7e7c8"/>
+  <rect x="150" y="120" width="340" height="150" rx="70" fill="#6b2d3c"/>
+  <ellipse cx="320" cy="120" rx="170" ry="36" fill="#f3c15b"/>
+  <ellipse cx="320" cy="120" rx="120" ry="22" fill="#f7f1e4"/>
+  <circle cx="270" cy="112" r="8" fill="#2f6b4f"/>
+  <circle cx="360" cy="118" r="6" fill="#c4492c"/>
+  <circle cx="320" cy="104" r="5" fill="#e07a3d"/>
+  <rect x="292" y="78" width="56" height="16" rx="8" fill="#3f2a4a"/>
+</svg>

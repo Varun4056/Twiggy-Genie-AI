@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Illustrated serving bowl">
+  <rect width="640" height="360" fill="#f4e6cf"/>
+  <circle cx="470" cy="70" r="46" fill="#e7a15a"/>
+  <circle cx="120" cy="250" r="70" fill="#ead7b4"/>
+  <path d="M150 210c40-70 300-70 340 0 10 18-20 48-170 48S140 228 150 210z" fill="#3f2a4a"/>
+  <path d="M190 206c30-28 220-28 262 0" fill="none" stroke="#f3c15b" stroke-width="14" stroke-linecap="round"/>
+  <ellipse cx="320" cy="248" rx="176" ry="22" fill="#2a1c33"/>
+</svg>

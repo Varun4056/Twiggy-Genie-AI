@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Illustrated dessert glass">
+  <rect width="640" height="360" fill="#f8e9ef"/>
+  <path d="M250 80h140l-24 150h-92z" fill="#f3c15b"/>
+  <path d="M262 110h116l-8 46H272z" fill="#f7f1e4"/>
+  <path d="M274 156h92l-10 54h-70z" fill="#c4492c"/>
+  <rect x="308" y="228" width="24" height="46" fill="#3f2a4a"/>
+  <ellipse cx="320" cy="278" rx="54" ry="12" fill="#3f2a4a"/>
+  <circle cx="320" cy="74" r="16" fill="#e07a3d"/>
+</svg>

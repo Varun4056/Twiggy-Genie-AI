@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Illustrated dosa plate">
+  <rect width="640" height="360" fill="#f3ecdf"/>
+  <ellipse cx="320" cy="200" rx="210" ry="78" fill="#d9c3a1"/>
+  <ellipse cx="320" cy="186" rx="180" ry="52" fill="#e7b15a"/>
+  <path d="M180 186c40 20 240 20 280 0" fill="none" stroke="#f7f1e4" stroke-width="10"/>
+  <ellipse cx="430" cy="230" rx="36" ry="16" fill="#6b2d3c"/>
+  <ellipse cx="220" cy="228" rx="28" ry="14" fill="#2f6b4f"/>
+</svg>

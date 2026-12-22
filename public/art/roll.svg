@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Illustrated filled roll">
+  <rect width="640" height="360" fill="#f8ecda"/>
+  <rect x="150" y="120" width="340" height="110" rx="55" fill="#e0a15a"/>
+  <rect x="190" y="148" width="260" height="54" rx="27" fill="#6b2d3c"/>
+  <rect x="214" y="160" width="210" height="30" rx="15" fill="#2f6b4f"/>
+  <circle cx="180" cy="175" r="34" fill="#f3c15b"/>
+  <circle cx="460" cy="175" r="34" fill="#f3c15b"/>
+</svg>
