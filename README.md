@@ -2,6 +2,14 @@
 
 A food-ordering assistant for India AI Open Round 2. Genie understands natural-language requests, calls the authenticated Twiggy MCP tools, matches dishes to a user's profile, and previews every order before confirmation. The included official catalogue contains 120 restaurants and 3,000 dishes from six cities. This is a simulator: there are no actual payments or food deliveries.
 
+## Live demo and repository
+
+- Live application: https://twiggy-genie-ai.onrender.com
+- Public repository: https://github.com/Varun4056/Twiggy-Genie-AI
+- MCP endpoint: https://twiggy-genie-ai.onrender.com/mcp
+
+The hosted service is a competition simulator; do not enter real payment or private delivery details.
+
 ## Quick start (Windows / VS Code)
 
 **Requirements:** Node.js 24 or newer, a modern browser. No external database or npm packages are required.
@@ -15,14 +23,27 @@ npm start
 ```
 
 4. Open http://localhost:8080. A fresh guest profile gets a bearer token automatically. You can sign up, sign in, edit diet/allergens/address, explore dishes, and use Genie. The SQLite file is created under `storage/` on first start.
-5. For the real AI mode, create your own Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey). Copy `.env.example` to `.env`:
+5. For hosted AI, create a private Groq API key at https://console.groq.com/keys (and optionally a Gemini key at https://aistudio.google.com/apikey). Copy the environment template to `.env` **only if you do not already have that file**:
 
 ```powershell
 Copy-Item .env.example .env
 notepad .env
 ```
 
-Set `GEMINI_API_KEY` privately, save and restart the server. The default model is `gemini-2.5-flash`; change `GEMINI_MODEL` to a compatible function-calling model available to your key if needed. Never commit the key or include it in screenshots. The top bar indicates configured provider mode. If the provider errors, the UI reports a local fallback; this is **not** equivalent to a live LLM.
+Recommended setup (replace the placeholder locally, never on GitHub):
+
+```dotenv
+AI_PROVIDER=groq
+GROQ_API_KEY=YOUR_PRIVATE_GROQ_KEY
+GROQ_MODEL=openai/gpt-oss-20b
+# Optional backup; configure your own available Gemini model and key.
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+Save and restart with `npm start`. Set `AI_PROVIDER=gemini` to prefer Gemini, or `AI_PROVIDER=local` for deterministic offline mode. With keys configured, the agent tries the preferred provider first, the other configured provider second, and then the local planner if neither finishes. Provider failures after an already successful cart edit preserve the existing cart/preview rather than replaying that mutation. The top bar describes configured providers; the response badge identifies the actual mode for that turn. A local fallback is not a live LLM response.
+
+**Test access:** Opening the web demo creates an isolated guest session automatically (no shared password required). To test signup/login, use the Sign in control to create a new test account with a non-sensitive email/password and sign back in with that same account. No pre-seeded shared credentials are provided. For automated MCP testing, use the fresh token endpoint below.
 
 ### Try the walkthrough
 
@@ -31,18 +52,18 @@ Set `GEMINI_API_KEY` privately, save and restart the server. The default model i
 3. Inspect search, cart and preview tool traces. Check the price, allergen tags, ETA and pending confirmation.
 4. Reply `yes`; the order is created and live status updates appear. Open Your orders.
 5. Try `something nice` or `make it two` on an empty cart: Genie asks for clarification.
-6. To demonstrate a high-value scenario, switch to Pune, vegetarian and ask `order 10 paneer biryanis for the office`. That exact dish is absent from Pune, so accept the suggested substitution with `add alternative`. Reply `yes` twice separately to place. (This exact phrase flow is available in local mode; Gemini wording may differ.)
+6. To demonstrate a high-value scenario, switch to Pune, vegetarian and ask `order 10 paneer biryanis for the office`. That exact dish is absent from Pune, so accept the suggested substitution with `add alternative`. Reply `yes` twice separately to place. (This exact phrase flow is available in local mode; hosted model wording may differ. Use a fresh session and wait for each preview.)
 
 ## What is implemented
 
 - M1: signup/login with salted scrypt passwords, random bearer tokens hashed at rest, profile including diet, allergens, city, coordinates, address and default budget. Isolated SQLite carts, confirmations and orders.
 - M2: official catalogue IDs, restaurant and dish filters, menu availability, cart editing, distance-based simulated ETA, order/cancel and time-driven lifecycle.
 - M3: remote stateless MCP Streamable HTTP at `/mcp`, authenticating every call, eight tool schemas with structured results, and a real Python MCP SDK smoke check.
-- M4: Gemini REST function calling, bounded tool loop, shared MCP server, multi-turn state, clarification, add/swap/set quantity and explicit confirmation. Dependency-free local planner is included for demo and offline tests.
+- M4: Groq and Gemini REST function calling, configurable provider priority, bounded retries and tool loops, shared MCP server, multi-turn state, clarification, add/swap/set quantity and explicit confirmation. A deterministic local planner supports offline tests and provider fallback.
 - M5: code-enforced diet/allergens, closed restaurants, same-user order access, short-lived single-use cart-revision confirmation IDs, second confirmation above ₹2,000, omitted untrusted restaurant descriptions, explicit chat spending and ETA constraints.
 - M6: replay all 40 supplied intents end to end; record per-case outcomes, violations, tool calls, latency and cost.
 
-Optional: SSE visible tool calls and finalized answer fragments; live order updates via SSE; saved last-order ID within conversation; browser speech input/output and basic Hinglish parsing. Browser speech depends on browser support/permissions. The web UI is responsive but visual browser automation could not run in the build environment (Chromium executable unavailable). User-side testing is needed.
+Optional: SSE visible tool calls and finalized answer fragments; live order updates via SSE; saved last-order ID within conversation; browser speech input/output and basic Hinglish parsing. Browser speech depends on browser support/permissions. The responsive web UI was manually tested locally and on the deployed website on 22 December 2026; hosted Groq search, cart addition and pending preview were observed. Final re-verification on the submission date is still recommended.
 
 ## MCP required contract
 
@@ -100,24 +121,38 @@ npm run eval
 
 The eval uses an isolated in-memory SQLite server, fresh profile per intent, real HTTP SSE chat and the same MCP endpoint; it does not mutate your local account. `eval-results.json` is the recorded report. Exit nonzero indicates one or more unmet expectations (expected in supplied run). Scripts accept `EVAL_BASE_URL` for a deployed endpoint and `EVAL_OUTPUT` for filename.
 
-| Recorded result | Local planner run |
+| Recorded result | Mixed-provider run (22 December 2026) |
 |---|---:|
 | Intents replayed | 40 |
-| Passed expectation checks | 38 (95%) |
-| Failed expectation checks | 2 |
+| Passed expectation checks | 34 (85%) |
+| Failed expectation checks | 6 |
 | Constraint violations detected | 0 |
-| Average tool calls | 3.00 |
-| Average full request latency | 43 ms |
-| Provider cost | $0 (no provider calls) |
-| Integration / provider-contract tests | 12/12 passing |
+| Average tool calls | 3.3 |
+| Average full request latency | 5,615 ms |
+| Provider cost | Not calculated (null) |
+| Final Windows automated test run, as observed in terminal | 19/19 passing |
 
-These are **actual local automated measurements**, not a guaranteed competition score. Automated checks accept safe refusals for some unavailable dishes and are not a substitute for human evaluation. They do not claim to measure Gemini quality. The provider-contract test mocks HTTP responses before exercising the real MCP server; a genuine Gemini call requires a private API key, network access and quota. To evaluate Gemini, set the key and run `npm run eval` again. Input/output tokens are recorded; monetary cost remains null if you have not configured current per-million-token pricing in .env. Do not replace the recorded results with estimates.
+The attached `eval-results.json` is the unmodified report from the user's 22 December run. It includes 5 Groq responses, 29 local-fallback responses and 6 local-planner responses. This is an end-to-end mixed-mode result, **not a Groq-only benchmark** or a hidden-test result. Token counts are recorded per case; monetary cost is unknown without verified model-specific input/output rates. The automated provider tests use mocked provider HTTP responses and real local HTTP/MCP tooling; the live provider demo was also manually exercised.
 
-**Failure and iteration:** Intent 5 (10 paneer biryanis in Pune) and intent 29 (chicken biryani for two in Pune) expected pending previews, but neither named dish exists in the city's supplied data. The earlier planner suggested a generic alternative with no quantity and no explicit acceptance mechanism. The updated planner carries the requested quantity, prioritizes related candidates and states total; it waits for “add alternative” before mutating the cart. Test 11 validates the substitution and second confirmation. The strict single-turn eval still records these two as failures, because silently switching food would not satisfy the legitimate request. See the initial and final JSON files for reproducible evidence.
+### Failure analysis
+
+| Case | Observed result and remaining limitation |
+|---|---|
+| 2 | Light Jain lunch was recommended, but no pending order preview was created. Intent handling needs improvement. |
+| 5 | Ten paneer biryanis prompted unnecessary quantity clarification; no high-value cart/preview resulted. Exact requested food may be unavailable. |
+| 10 | The assistant declined to offer unsafe soy-allergen matches. The evaluator did not recognize the refusal wording (including typographic punctuation); this remains a recorded failure. |
+| 13 | Dessert under ₹150 did not return a grounded recommendation or clear refusal. Search/response grounding needs improvement. |
+| 15, 29 | Chicken biryani could not be found under the respective constraints; the planner offered a quantity-preserving alternative without silently replacing the requested dish. The strict single-turn preview expectation was unmet. |
+
+A previous local-planner iteration introduced quantity-preserving alternatives and explicit acceptance (`add alternative`), rather than automatically substituting food. The integration tests exercise the confirmation and high-value double-confirmation flow. Safety checks are independent of the model's text. The six recorded failures are retained; zero measured constraint violations is not a guarantee of zero future violations.
 
 ## Deployment and submission
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for local verification, GitHub and a single-service Render or Docker deployment. You need your own GitHub and hosting accounts and a private AI key. No live URL or public repository has been created by this source package. The competition requires both links and your 20-minute AI walkthrough.
+The public demo uses Render and the repository's Dockerfile. See [DEPLOYMENT.md](DEPLOYMENT.md) and [GROQ_SETUP.md](GROQ_SETUP.md). Configure hosted API keys in the hosting service's environment variables, not in GitHub. Free hosting can cold-start and reset local SQLite data, so open the live application before a demonstration. Both the repository and live link must be submitted on the competition portal; completion also requires a separate 20-minute AI walkthrough.
+
+## AI usage log
+
+AI-assisted development was used for this project. See [AI_USAGE_LOG.md](AI_USAGE_LOG.md) for the tools, contributions, human testing and remaining limitations. This is a factual retrospective of the available development conversation, not a claim that the author wrote every line independently.
 
 ## Design assumptions and boundaries
 
@@ -134,4 +169,5 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for local verification, GitHub and a single-s
 
 - User-provided India AI Open brief and Twiggy dataset, preserved under `data/` with original reference IDs.
 - [MCP TypeScript SDK server documentation](https://ts.sdk.modelcontextprotocol.io/server) for stateless Streamable HTTP JSON interoperability patterns.
+- [Groq documentation](https://console.groq.com/docs) for the hosted chat-completions provider.
 - [Gemini function calling](https://ai.google.dev/gemini-api/docs/function-calling) and [thought signatures](https://ai.google.dev/gemini-api/docs/thought-signatures) for REST tool flow. The implementation uses no SDK dependency at runtime.

@@ -7,7 +7,9 @@ flowchart TD
   U[User / browser] --> A[Signup / profile / bearer token]
   U -->|SSE chat request| G[Genie orchestrator]
   U -->|REST cart and catalogue| C[Commerce service]
-  G <-->|Function declarations / results| L[Gemini LLM]
+  G <-->|Function calls / results| L[Groq primary / Gemini backup]
+  G -->|When providers unavailable or verified actions| F[Deterministic local planner]
+  F -->|Same authenticated tools| MCP
   G -->|Authenticated JSON-RPC| MCP[Streamable HTTP /mcp]
   X[External MCP client] -->|Bearer token| MCP
   MCP --> C
@@ -25,7 +27,7 @@ flowchart TD
 | src/store.js | Dataset indices, SQLite schema, credential hashing, scoped sessions and transactions |
 | src/commerce.js | Domain rules, Haversine ETA, filters, cart edits, confirmation and orders |
 | src/mcp.js | Typed tool catalogue, argument validation, dispatcher, JSON-RPC server and internal client |
-| src/agent.js | Natural-language extraction, Gemini function loop, local fallback, confirmation gate |
+| src/agent.js | Natural-language extraction, Groq/Gemini function loops, bounded retries, deterministic fallback, confirmation gate |
 | public/ | Responsive chat, search, tool traces, cart, profile and orders |
 | scripts/ | HTTP client, replay evaluation, MCP SDK smoke test |
 | tests/ | Integration/security, provider-contract tests |
@@ -100,7 +102,11 @@ flowchart TD
   CREATE --> TRACK[Lifecycle simulator and SSE updates]
 ```
 
-Confirmation IDs are random, bound to user/cart revision/price, expire after five minutes and are invalidated on edit, profile change or successful order placement. A high-value first attempt rotates the ID without creating an order. The web orchestrator excludes place_order from the model's function declarations, and only an explicit yes in a later chat can invoke it. External MCP clients receive the protocol contract and must request the user's approval before passing the token.
+Confirmation IDs are random, bound to user/cart revision/price, expire after five minutes and are invalidated on edit, profile change or successful order placement. A high-value first attempt rotates the ID without creating an order. The web orchestrator excludes place_order and cancel_order from the model's function declarations, and only an explicit yes in a later chat can invoke it. External MCP clients receive the protocol contract and must request the user's approval before passing the token.
+
+## Hosted provider reliability
+
+The deployment prefers Groq (`AI_PROVIDER=groq`, `GROQ_MODEL=openai/gpt-oss-20b`) and can use a configured Gemini model as backup. The order is configurable. Each provider uses a bounded function-call loop and request/turn deadlines. Selected temporary HTTP failures may be retried; a repeated status or non-retryable error can trigger failover. Read-only duplicate calls can reuse their results. After an already successful cart mutation, failure handling previews the existing cart instead of replaying that mutation through another provider. Local-planner and fallback responses have distinct UI labels. Explicit confirmation is handled by code, not the LLM.
 
 ## Guardrails
 
@@ -110,7 +116,7 @@ Confirmation IDs are random, bound to user/cart revision/price, expire after fiv
 - Active explicit chat constraints are passed internally to the MCP dispatcher using a randomly generated server-only secret. The LLM cannot relax these via tool arguments.
 - Default saved budget is a warning preference. The user can knowingly order above it, while a hard requested budget is enforced in the chat pipeline.
 - Restaurant description data omitted entirely; exact original data retained for reproducibility. Address comes only from the verified profile.
-- No financial or personal secrets included in model tool instructions; Gemini receives food profile including delivery coordinates/address label for this demo. Do not use real private addresses unless you accept provider processing.
+- Hosted provider prompts include the city, diet, allergen preferences, budget, conversation history and active constraints. Tool results are compacted and direct delivery_address and confirmation_id fields are removed before forwarding them to a model. User chat can still contain personal information; avoid real private addresses and payment details in this simulator.
 - Passwords use salted scrypt; tokens use 32 random bytes and DB holds their SHA-256 digest. All SQL queries involving user data use prepared statements. Profile change clears cart and pending state.
 
 ## Simulator tradeoffs
